@@ -161,8 +161,35 @@ def material_list_create(request):
         return Response(serializer.data, status = status.HTTP_201_CREATED)
     return Response(serializer.errors , status = status.HTTP_400_BAD_REQUEST)
 
-        
+# Enrollment list
+@api_view(['GET'])
 
-        
+def enrollment_create_list(request):
+   
+    if request.user.role == 'teacher':
+        course = request.query_params('courseId')
+        if not course:
+            return Response({'detail': 'Course Id is required.'})
+        try:
+            course = models.Course.objects.get(pk=course)
+        except models.Course.DoesNotExist:
+            return Response({'detail' : 'Course not found.'})
+
+        if request.user != course.instructor:
+            return Response({'detail' : 'You can only view enrollments of your own courses.'})
+        enrollment = models.Enrollment.objects.filter(course = course)
+        serializer = serializers.EnrollmentSerializer(enrollment, many = True)
+        return Response(serializer.data)
+
+    elif request.user.role == 'student':
+        enrollment = models.Enrollment.objects.filter(student = request.user)
+        serializer = serializers.EnrollmentSerializer(enrollment, many = True)
+        return Response(serializer.data)
+    elif request.user.role == 'admin':
+        return Response({'detail': 'Go to Admin Dashboard.'})
+    else:
+        return Response({'detail':'Unauthorized access.'})
+
+
             
 

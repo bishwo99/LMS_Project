@@ -6,5 +6,6 @@ urlpatterns = [
     path('course/', views.course_list_create, name = 'course_list_create'),
     path('lesson/', views.lession_list_create, name = 'lesson_list_create'),
     path('material/', views.material_list_create, name = 'material_list_create'),
+    path('enrollment/', views.enrollment_create_list, name = 'enrollment_create_list'),
     
 ]
