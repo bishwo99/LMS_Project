@@ -14,4 +14,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=50, choices=USER_ROLE)
     mobile_no = models.CharField(max_length=12)
 
+    def __str__(self):
+        return f"{self.id} : {self.username} - {self.role}"
+
  

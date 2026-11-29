@@ -190,6 +190,31 @@ def enrollment_create_list(request):
     else:
         return Response({'detail':'Unauthorized access.'})
 
+@api_view(['POST'])
 
+def enroll_course(request):
+    # if request.user.role != 'student':
+    #     return Response({'detail':'Only student can access.'})
+
+    course = request.data.get('course')
+    payment_method = request.data.get('payment_method','free')
+    price = request.data.get('price')
+
+    try:
+        course = models.Course.objects.get(pk = course)
+    except models.Course.DoesNotExist:
+        return Response({'detail': 'Course does not found.'})
+
+    if models.Enrollment.objects.filter(student = request.user, course = course).exists():
+        return Response({'detail': 'Student already exists.'})
             
+    enrollment = models.Enrollment.objects.create(
+        student = request.user,
+        course = course,
+        price = price
+        # payment_method = 'payment_method',
+        # status = 'active',
+    )
+    serializer = serializers.EnrollmentSerializer(enrollment)
+    return Response(serializer.data, status = status.HTTP_201_CREATED)
 
